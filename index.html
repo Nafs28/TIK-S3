@@ -1559,7 +1559,7 @@
       </div>
       <div>
         <label class="block text-xs font-bold mb-1">Harga Topping (Rp) *</label>
-        <input type="number" id="mt-harga" required min="0" value="2000"
+        <input type="number" id="mt-harga" required min="0" value="0"
           class="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-cream text-sm" />
       </div>
       <div>
@@ -1725,7 +1725,7 @@
     // =========================================================================
     window.isGAS = (typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined');
 
-    var STORAGE_KEY = 'scoops_sips_state_v2';
+    var STORAGE_KEY = 'scoops_sips_state_v3';
 
     window.appState = {
       accessMode: 'hybrid',
@@ -1830,13 +1830,13 @@
           { Rasa_ID: 'RSA-012', Nama_Rasa: 'Extra Ice Cream Scoop', Kategori_Produk: 'Minuman', Tersedia: true }
         ],
         topping: [
-          { Topping_ID: 'TOP-001', Nama_Topping: 'Cococrunch Coklat', Harga_Topping: 2000, Foto_URL: 'https://filebroker-cdn.lazada.co.id/kf/Sc1128943fe594c519f1a7c8977ebeec6K.jpg', Tersedia: true },
-          { Topping_ID: 'TOP-002', Nama_Topping: 'Cococrunch Strawberry', Harga_Topping: 2500, Foto_URL: 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d88522e8a169470488d0e5819bfd0083~tplv-aphluv4xwc-white-pad-v1:250:250.jpeg', Tersedia: true },
-          { Topping_ID: 'TOP-003', Nama_Topping: 'Cococrunch Pastel', Harga_Topping: 2500, Foto_URL: 'https://down-id.img.susercontent.com/file/da4b787587f24b6115ac373954b50a45', Tersedia: true },
-          { Topping_ID: 'TOP-004', Nama_Topping: 'Cococrunch Bubblegum', Harga_Topping: 2500, Foto_URL: 'https://down-id.img.susercontent.com/file/sg-11134201-8257w-mgg3khkf6l8rc9', Tersedia: true },
-          { Topping_ID: 'TOP-005', Nama_Topping: 'Nyam Nyam', Harga_Topping: 3000, Foto_URL: 'https://image.astronauts.cloud/product-images/2026/7/NyamnyamBubblePuffCh_24151eac-1e5a-4caa-bc49-e473b27a73c8_400x400.jpg', Tersedia: true },
-          { Topping_ID: 'TOP-006', Nama_Topping: 'Sereal Ring', Harga_Topping: 2000, Foto_URL: 'https://images.pexels.com/photos/5893575/pexels-photo-5893575.jpeg?cs=tinysrgb&dpr=1&w=500', Tersedia: true },
-          { Topping_ID: 'TOP-007', Nama_Topping: 'Cococrunch Warna - Warni', Harga_Topping: 2500, Foto_URL: 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d753bc1177ee4c0a8a47bc3ce4f822ca~tplv-aphluv4xwc-resize-jpeg:700:0.jpeg', Tersedia: true }
+          { Topping_ID: 'TOP-001', Nama_Topping: 'Cococrunch Coklat', Harga_Topping: 0, Foto_URL: 'https://filebroker-cdn.lazada.co.id/kf/Sc1128943fe594c519f1a7c8977ebeec6K.jpg', Tersedia: true },
+          { Topping_ID: 'TOP-002', Nama_Topping: 'Cococrunch Strawberry', Harga_Topping: 0, Foto_URL: 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d88522e8a169470488d0e5819bfd0083~tplv-aphluv4xwc-white-pad-v1:250:250.jpeg', Tersedia: true },
+          { Topping_ID: 'TOP-003', Nama_Topping: 'Cococrunch Pastel', Harga_Topping: 0, Foto_URL: 'https://down-id.img.susercontent.com/file/da4b787587f24b6115ac373954b50a45', Tersedia: true },
+          { Topping_ID: 'TOP-004', Nama_Topping: 'Cococrunch Bubblegum', Harga_Topping: 0, Foto_URL: 'https://down-id.img.susercontent.com/file/sg-11134201-8257w-mgg3khkf6l8rc9', Tersedia: true },
+          { Topping_ID: 'TOP-005', Nama_Topping: 'Nyam Nyam', Harga_Topping: 0, Foto_URL: 'https://image.astronauts.cloud/product-images/2026/7/NyamnyamBubblePuffCh_24151eac-1e5a-4caa-bc49-e473b27a73c8_400x400.jpg', Tersedia: true },
+          { Topping_ID: 'TOP-006', Nama_Topping: 'Sereal Ring', Harga_Topping: 0, Foto_URL: 'https://images.pexels.com/photos/5893575/pexels-photo-5893575.jpeg?cs=tinysrgb&dpr=1&w=500', Tersedia: true },
+          { Topping_ID: 'TOP-007', Nama_Topping: 'Cococrunch Warna - Warni', Harga_Topping: 0, Foto_URL: 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d753bc1177ee4c0a8a47bc3ce4f822ca~tplv-aphluv4xwc-resize-jpeg:700:0.jpeg', Tersedia: true }
         ],
         promo: [
           { Promo_ID: 'PRM-001', Nama_Promo: 'Good Vibes Diskon 15%', Tipe_Diskon: 'Persen', Nilai_Diskon: 15, Tanggal_Mulai: '2026-01-01', Tanggal_Berakhir: '2027-12-31', Status_Aktif: true },
@@ -3374,9 +3374,10 @@
           var tp = toppings[t];
           if (!isTrueVal(tp.Tersedia)) continue;
           var chk = window.appState.posPicker.toppingIds.indexOf(tp.Topping_ID) !== -1;
+          var posPriceTxt = Number(tp.Harga_Topping) > 0 ? ('+' + formatRupiah(tp.Harga_Topping)) : 'Gratis';
           tHtml += '<label class="flex items-center justify-between p-2 rounded-xl border border-brand-border text-xs gap-2">' +
             '<span class="flex items-center gap-2 min-w-0"><input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="window.togglePosTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="shrink-0" /> ' + getToppingVisualMarkup(tp, 'w-7 h-7') + ' <span class="truncate">' + escapeHtml(tp.Nama_Topping) + '</span></span>' +
-            '<span class="font-bold text-brand-rose shrink-0">+' + formatRupiah(tp.Harga_Topping) + '</span>' +
+            '<span class="font-bold text-brand-rose shrink-0">' + posPriceTxt + '</span>' +
             '</label>';
         }
         document.getElementById('pos-pick-topping').innerHTML = tHtml;
@@ -3920,7 +3921,7 @@
       for (var i = 0; i < list.length; i++) { if (list[i].Topping_ID === topId) item = list[i]; }
       document.getElementById('mt-id').value = item ? item.Topping_ID : '';
       document.getElementById('mt-nama').value = item ? item.Nama_Topping : '';
-      document.getElementById('mt-harga').value = item ? item.Harga_Topping : 2000;
+      document.getElementById('mt-harga').value = item ? item.Harga_Topping : 0;
       document.getElementById('mt-foto').value = item ? (item.Foto_URL || '') : '';
       document.getElementById('mt-tersedia').checked = item ? isTrueVal(item.Tersedia) : true;
       var prev = document.getElementById('mt-foto-preview');
