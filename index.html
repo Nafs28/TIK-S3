@@ -78,9 +78,13 @@
 
     .choco-drip {
       height: 18px;
-      background-color: #5C3A2E;
-      background-image: radial-gradient(circle at 18px 18px, transparent 12px, #5C3A2E 13px);
-      background-size: 36px 18px;
+      background-color: transparent;
+      background-image:
+        linear-gradient(#5C3A2E, #5C3A2E),
+        radial-gradient(circle at 18px 0px, #5C3A2E 14px, transparent 15px);
+      background-size: 100% 7px, 36px 18px;
+      background-repeat: no-repeat, repeat-x;
+      background-position: top left, 0 4px;
     }
 
     .card-soft {
@@ -502,11 +506,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button type="button" id="btn-add-to-cart" onclick="window.addDetailToCart(false)"
-                class="w-full py-3 px-5 rounded-full border-2 border-brand-maroon text-brand-maroon font-bold text-sm hover:bg-brand-blush transition">
+                class="w-full py-3 px-5 rounded-full border-2 border-brand-maroon text-brand-maroon font-bold text-sm hover:bg-brand-blush transition disabled:opacity-50 disabled:cursor-not-allowed">
                 + Masukkan Keranjang
               </button>
               <button type="button" id="btn-buy-now" onclick="window.addDetailToCart(true)"
-                class="w-full py-3 px-5 rounded-full bg-brand-maroon text-white font-bold text-sm shadow hover:bg-brand-cocoa transition">
+                class="w-full py-3 px-5 rounded-full bg-brand-maroon text-white font-bold text-sm shadow hover:bg-brand-cocoa transition disabled:opacity-50 disabled:cursor-not-allowed">
                 Pesan Sekarang
               </button>
             </div>
@@ -1429,8 +1433,8 @@
   <!-- ===================================================================== -->
 
   <!-- MODAL: PRODUCT CRUD -->
-  <div id="modal-product" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 overflow-y-auto">
-    <form onsubmit="window.handleSaveProduct(event)" class="card-soft max-w-lg w-full p-6 space-y-4 my-8">
+  <div id="modal-product" class="fixed inset-0 z-50 bg-black/50 hidden items-start sm:items-center justify-center p-4 overflow-y-auto">
+    <form onsubmit="window.handleSaveProduct(event)" class="card-soft max-w-lg w-full p-6 space-y-4 my-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="modal-product-title" class="font-display text-xl font-bold text-brand-maroon">Tambah Produk</h3>
         <button type="button" onclick="window.closeModal('modal-product')"
@@ -1491,6 +1495,7 @@
         <label class="block text-xs font-bold mb-1">Foto Produk (Upload atau URL)</label>
         <div class="flex flex-col sm:flex-row gap-2">
           <input type="text" id="mp-foto" placeholder="https://..."
+            oninput="window.previewImageInput(this.value, 'mp-foto-preview')"
             class="flex-1 px-3 py-2 rounded-xl border border-brand-border bg-brand-cream text-xs" />
           <input type="file" accept="image/*" onchange="window.handleImageUpload(event, 'mp-foto', 'mp-foto-preview')"
             class="text-xs" />
@@ -1540,8 +1545,8 @@
   </div>
 
   <!-- MODAL: TOPPING CRUD -->
-  <div id="modal-topping" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
-    <form onsubmit="window.handleSaveTopping(event)" class="card-soft max-w-md w-full p-6 space-y-4">
+  <div id="modal-topping" class="fixed inset-0 z-50 bg-black/50 hidden items-start sm:items-center justify-center p-4 overflow-y-auto">
+    <form onsubmit="window.handleSaveTopping(event)" class="card-soft max-w-md w-full p-6 space-y-4 my-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-lg font-bold text-brand-maroon">Kelola Topping</h3>
         <button type="button" onclick="window.closeModal('modal-topping')" class="text-xs font-bold">Tutup</button>
@@ -1558,11 +1563,13 @@
           class="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-cream text-sm" />
       </div>
       <div>
-        <label class="block text-xs font-bold mb-1">Foto Topping (Opsional)</label>
+        <label class="block text-xs font-bold mb-1">Foto Topping (URL atau Unggah Gambar)</label>
+        <input type="url" id="mt-foto" placeholder="https://..."
+          oninput="window.previewImageInput(this.value, 'mt-foto-preview')"
+          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-cream text-xs mb-2" />
         <input type="file" accept="image/*" onchange="window.handleImageUpload(event, 'mt-foto', 'mt-foto-preview')"
           class="text-xs w-full" />
-        <input type="hidden" id="mt-foto" />
-        <img id="mt-foto-preview" class="hidden mt-2 h-16 rounded-lg border object-cover" alt="Topping" />
+        <img id="mt-foto-preview" class="hidden mt-2 h-16 w-16 rounded-lg border object-cover" alt="Topping" />
       </div>
       <label class="inline-flex items-center gap-2 text-xs font-bold">
         <input type="checkbox" id="mt-tersedia" checked /> Tersedia
@@ -1647,8 +1654,8 @@
   </div>
 
   <!-- MODAL: POS OPTION PICKER (RASA & TOPPING) -->
-  <div id="modal-pos-picker" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
-    <div class="card-soft max-w-md w-full p-6 space-y-4">
+  <div id="modal-pos-picker" class="fixed inset-0 z-50 bg-black/50 hidden items-start sm:items-center justify-center p-4 overflow-y-auto">
+    <div class="card-soft max-w-md w-full p-6 space-y-4 my-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="pos-pick-title" class="font-display text-lg font-bold text-brand-maroon">Pilih Varian</h3>
         <button type="button" onclick="window.closeModal('modal-pos-picker')" class="text-xs font-bold">Tutup</button>
@@ -1668,8 +1675,8 @@
   </div>
 
   <!-- MODAL: CETAK STRUK -->
-  <div id="modal-receipt" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="card-soft max-w-sm w-full p-5 space-y-4">
+  <div id="modal-receipt" class="fixed inset-0 z-50 bg-black/50 hidden items-start sm:items-center justify-center p-4 overflow-y-auto">
+    <div class="card-soft max-w-sm w-full p-5 space-y-4 my-4">
       <div id="receipt-printable"
         class="bg-white p-4 rounded-xl border border-dashed border-gray-300 text-xs font-mono text-gray-800 space-y-2">
         <div class="text-center border-b border-dashed border-gray-400 pb-2">
@@ -1718,7 +1725,7 @@
     // =========================================================================
     window.isGAS = (typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined');
 
-    var STORAGE_KEY = 'scoops_sips_state_v1';
+    var STORAGE_KEY = 'scoops_sips_state_v2';
 
     window.appState = {
       accessMode: 'hybrid',
@@ -1756,7 +1763,7 @@
     // MOCK DATA GENERATOR (1:1 WITH setup.gs FOR INSTANT BROWSER PREVIEW)
     // =========================================================================
     function buildMockSeedData() {
-      var today = new Date().toISOString().slice(0, 10);
+      var today = getLocalTodayStr();
       return {
         users: [
           { User_ID: 'USR-001', Email: 'admin', Password: 'das12345', Nama: 'Raka Wijaya (Owner)', No_HP: '085151134375', Alamat: 'Jl. Malikussaleh No. 12', Foto_URL: '', Role: 'Owner', Status_Aktif: true },
@@ -1823,13 +1830,13 @@
           { Rasa_ID: 'RSA-012', Nama_Rasa: 'Extra Ice Cream Scoop', Kategori_Produk: 'Minuman', Tersedia: true }
         ],
         topping: [
-          { Topping_ID: 'TOP-001', Nama_Topping: 'Meses Rainbow', Harga_Topping: 0, Foto_URL: '', Tersedia: true },
-          { Topping_ID: 'TOP-002', Nama_Topping: 'Oreo Crumb', Harga_Topping: 2000, Foto_URL: '', Tersedia: true },
-          { Topping_ID: 'TOP-003', Nama_Topping: 'Choco Chips', Harga_Topping: 2000, Foto_URL: '', Tersedia: true },
-          { Topping_ID: 'TOP-004', Nama_Topping: 'Saus Karamel', Harga_Topping: 2500, Foto_URL: '', Tersedia: true },
-          { Topping_ID: 'TOP-005', Nama_Topping: 'Milo Ball Crunch', Harga_Topping: 3000, Foto_URL: '', Tersedia: true },
-          { Topping_ID: 'TOP-006', Nama_Topping: 'Red Velvet Crumble', Harga_Topping: 3000, Foto_URL: '', Tersedia: true },
-          { Topping_ID: 'TOP-007', Nama_Topping: 'Lotus Biscoff Crumb', Harga_Topping: 4000, Foto_URL: '', Tersedia: true }
+          { Topping_ID: 'TOP-001', Nama_Topping: 'Cococrunch Coklat', Harga_Topping: 2000, Foto_URL: 'https://filebroker-cdn.lazada.co.id/kf/Sc1128943fe594c519f1a7c8977ebeec6K.jpg', Tersedia: true },
+          { Topping_ID: 'TOP-002', Nama_Topping: 'Cococrunch Strawberry', Harga_Topping: 2500, Foto_URL: 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d88522e8a169470488d0e5819bfd0083~tplv-aphluv4xwc-white-pad-v1:250:250.jpeg', Tersedia: true },
+          { Topping_ID: 'TOP-003', Nama_Topping: 'Cococrunch Pastel', Harga_Topping: 2500, Foto_URL: 'https://down-id.img.susercontent.com/file/da4b787587f24b6115ac373954b50a45', Tersedia: true },
+          { Topping_ID: 'TOP-004', Nama_Topping: 'Cococrunch Bubblegum', Harga_Topping: 2500, Foto_URL: 'https://down-id.img.susercontent.com/file/sg-11134201-8257w-mgg3khkf6l8rc9', Tersedia: true },
+          { Topping_ID: 'TOP-005', Nama_Topping: 'Nyam Nyam', Harga_Topping: 3000, Foto_URL: 'https://image.astronauts.cloud/product-images/2026/7/NyamnyamBubblePuffCh_24151eac-1e5a-4caa-bc49-e473b27a73c8_400x400.jpg', Tersedia: true },
+          { Topping_ID: 'TOP-006', Nama_Topping: 'Sereal Ring', Harga_Topping: 2000, Foto_URL: 'https://images.pexels.com/photos/5893575/pexels-photo-5893575.jpeg?cs=tinysrgb&dpr=1&w=500', Tersedia: true },
+          { Topping_ID: 'TOP-007', Nama_Topping: 'Cococrunch Warna - Warni', Harga_Topping: 2500, Foto_URL: 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d753bc1177ee4c0a8a47bc3ce4f822ca~tplv-aphluv4xwc-resize-jpeg:700:0.jpeg', Tersedia: true }
         ],
         promo: [
           { Promo_ID: 'PRM-001', Nama_Promo: 'Good Vibes Diskon 15%', Tipe_Diskon: 'Persen', Nilai_Diskon: 15, Tanggal_Mulai: '2026-01-01', Tanggal_Berakhir: '2027-12-31', Status_Aktif: true },
@@ -1870,6 +1877,22 @@
     // =========================================================================
     // HELPERS & UTILITIES (PURE ASCII)
     // =========================================================================
+    function getLocalTodayStr(dateObj) {
+      var d = dateObj || new Date();
+      var y = d.getFullYear();
+      var m = ('0' + (d.getMonth() + 1)).slice(-2);
+      var day = ('0' + d.getDate()).slice(-2);
+      return y + '-' + m + '-' + day;
+    }
+
+    function getLocalNowStr() {
+      var d = new Date();
+      var hh = ('0' + d.getHours()).slice(-2);
+      var mm = ('0' + d.getMinutes()).slice(-2);
+      var ss = ('0' + d.getSeconds()).slice(-2);
+      return getLocalTodayStr(d) + ' ' + hh + ':' + mm + ':' + ss;
+    }
+
     function formatRupiah(num) {
       var n = Math.round(Number(num) || 0);
       return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -1992,6 +2015,59 @@
       };
       reader.readAsDataURL(file);
     };
+
+    window.previewImageInput = function (url, previewId) {
+      var prev = document.getElementById(previewId);
+      if (!prev) return;
+      if (url && String(url).trim()) {
+        prev.src = String(url).trim();
+        prev.classList.remove('hidden');
+      } else {
+        prev.classList.add('hidden');
+      }
+    };
+
+    function getCartQtyForProduct(cartArr, produkId, excludeIdx) {
+      var total = 0;
+      for (var i = 0; i < (cartArr || []).length; i++) {
+        if (excludeIdx !== undefined && i === excludeIdx) continue;
+        if (cartArr[i].Produk_ID === produkId) {
+          total += Number(cartArr[i].Jumlah) || 0;
+        }
+      }
+      return total;
+    }
+
+    function mergeCartItem(cartArr, newItem) {
+      var newTopKey = (newItem.Topping_IDs || []).slice().sort().join(',');
+      for (var i = 0; i < cartArr.length; i++) {
+        var cur = cartArr[i];
+        var curTopKey = (cur.Topping_IDs || []).slice().sort().join(',');
+        if (cur.Produk_ID === newItem.Produk_ID && cur.Rasa_Dipilih === newItem.Rasa_Dipilih && curTopKey === newTopKey) {
+          cur.Jumlah = (Number(cur.Jumlah) || 0) + (Number(newItem.Jumlah) || 1);
+          return;
+        }
+      }
+      cartArr.push(newItem);
+    }
+
+    function resetCheckoutInputs() {
+      var fields = ['co-nama', 'co-hp', 'co-promo', 'co-bukti-url'];
+      for (var i = 0; i < fields.length; i++) {
+        var el = document.getElementById(fields[i]);
+        if (el) el.value = '';
+      }
+      var prev = document.getElementById('co-bukti-preview');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+    }
+
+    function getToppingVisualMarkup(tp, sizeClass) {
+      var cls = sizeClass || 'w-10 h-10';
+      if (tp && tp.Foto_URL) {
+        return '<img src="' + escapeHtml(tp.Foto_URL) + '" alt="' + escapeHtml(tp.Nama_Topping || 'Topping') + '" loading="lazy" class="' + cls + ' rounded-lg object-cover border border-brand-border bg-brand-blush shrink-0" onerror="this.style.display=\'none\'" />';
+      }
+      return '<div class="' + cls + ' rounded-lg bg-brand-blush border border-brand-border flex items-center justify-center text-[10px] font-bold text-brand-maroon shrink-0">TOP</div>';
+    }
 
     function getProductVisualMarkup(prod, sizeClass) {
       if (prod.Foto_URL) {
@@ -2315,6 +2391,7 @@
       window.appState.isAuth = false;
       window.appState.currentUser = null;
       window.appState.token = null;
+      resetCheckoutInputs();
       saveMockLocal();
       updatePublicAuthBar();
       window.navigatePublic('pub-beranda');
@@ -2341,7 +2418,7 @@
         var u = window.appState.currentUser;
         var portalBtn = (u.Role === 'Owner' || u.Role === 'Kasir')
           ? '<button type="button" onclick="window.navigateTo(\'adm-dashboard\')" class="px-3 py-1.5 rounded-full bg-amber-400 text-brand-cocoa font-bold text-xs">Portal ' + escapeHtml(u.Role) + '</button>'
-          : '';
+          : '<span class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-brand-cream border border-brand-border text-brand-cocoa text-xs font-semibold max-w-[140px] truncate">' + escapeHtml(u.Nama) + '</span>';
         area.innerHTML = '<div class="flex items-center gap-2">' +
           portalBtn +
           '<button type="button" onclick="window.handleLogout()" class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 border border-red-200 font-bold text-xs hover:bg-red-100">Keluar</button>' +
@@ -2406,7 +2483,7 @@
     window.renderPublicHome = function () {
       syncStoreBranding();
       var promos = window.appState.data.promo || [];
-      var today = new Date().toISOString().slice(0, 10);
+      var today = getLocalTodayStr();
       var promoHtml = '';
       for (var i = 0; i < promos.length; i++) {
         var pm = promos[i];
@@ -2594,12 +2671,13 @@
           if (!isTrueVal(tp.Tersedia)) continue;
           var checked = window.appState.detailSelection.toppingIds.indexOf(tp.Topping_ID) !== -1;
           var priceTxt = Number(tp.Harga_Topping) > 0 ? ('+' + formatRupiah(tp.Harga_Topping)) : 'Gratis';
-          topHtml += '<label class="cursor-pointer flex items-center justify-between p-3 rounded-xl border ' + (checked ? 'border-brand-maroon bg-brand-blush' : 'border-brand-border bg-white') + '">' +
-            '<div class="flex items-center gap-2">' +
-            '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="window.toggleDetailTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="rounded text-brand-maroon" />' +
-            '<span class="text-xs font-bold text-brand-cocoa">' + escapeHtml(tp.Nama_Topping) + '</span>' +
+          topHtml += '<label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl border gap-2 ' + (checked ? 'border-brand-maroon bg-brand-blush' : 'border-brand-border bg-white') + '">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="window.toggleDetailTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="rounded text-brand-maroon shrink-0" />' +
+            getToppingVisualMarkup(tp, 'w-10 h-10') +
+            '<span class="text-xs font-bold text-brand-cocoa truncate">' + escapeHtml(tp.Nama_Topping) + '</span>' +
             '</div>' +
-            '<span class="text-xs font-bold text-brand-rose">' + priceTxt + '</span>' +
+            '<span class="text-xs font-bold text-brand-rose shrink-0">' + priceTxt + '</span>' +
             '</label>';
         }
         document.getElementById('detail-topping-options').innerHTML = topHtml;
@@ -2626,12 +2704,13 @@
     window.changeDetailQty = function (delta) {
       var prod = getProductById(window.appState.selectedProductId);
       if (!prod) return;
-      var maxStok = Math.max(1, Number(prod.Stok) || 1);
+      var inCartQty = getCartQtyForProduct(window.appState.cart, prod.Produk_ID);
+      var maxStok = Math.max(1, (Number(prod.Stok) || 1) - inCartQty);
       var next = window.appState.detailSelection.qty + delta;
       if (next < 1) next = 1;
       if (next > maxStok) {
         next = maxStok;
-        window.showToast('Jumlah maksimal sesuai stok tersedia (' + maxStok + ').', 'warning');
+        window.showToast('Jumlah maksimal sesuai sisa stok tersedia (' + maxStok + ').', 'warning');
       }
       window.appState.detailSelection.qty = next;
       updateDetailTotals();
@@ -2670,15 +2749,17 @@
         window.showToast('Silakan pilih varian rasa terlebih dahulu.', 'warning');
         return;
       }
-      if ((Number(prod.Stok) || 0) < window.appState.detailSelection.qty) {
-        window.showToast('Stok produk tidak mencukupi.', 'error');
+      var inCartQty = getCartQtyForProduct(window.appState.cart, prod.Produk_ID);
+      var availStok = Math.max(0, (Number(prod.Stok) || 0) - inCartQty);
+      if (availStok < window.appState.detailSelection.qty) {
+        window.showToast('Stok tersisa tidak mencukupi (tersedia ' + availStok + ' lagi di luar keranjang).', 'error');
         return;
       }
       var topInfo = prod.Kategori === 'Es Cemil'
         ? calcToppingTotal(window.appState.detailSelection.toppingIds)
         : { total: 0, names: [] };
 
-      window.appState.cart.push({
+      mergeCartItem(window.appState.cart, {
         Cart_Key: genLocalId('CRT'),
         Produk_ID: prod.Produk_ID,
         Nama_Produk: prod.Nama_Produk,
@@ -2727,7 +2808,7 @@
       var promoSel = document.getElementById('co-promo');
       var selectedPromo = promoSel.value;
       var promos = window.appState.data.promo || [];
-      var today = new Date().toISOString().slice(0, 10);
+      var today = getLocalTodayStr();
       var optHtml = '<option value="">-- Tanpa Promo --</option>';
       for (var p = 0; p < promos.length; p++) {
         var pm = promos[p];
@@ -2792,7 +2873,8 @@
         window.appState.cart.splice(idx, 1);
       } else {
         var prod = getProductById(it.Produk_ID);
-        if (prod && next > Number(prod.Stok)) {
+        var otherQty = getCartQtyForProduct(window.appState.cart, it.Produk_ID, idx);
+        if (prod && (otherQty + next) > Number(prod.Stok)) {
           window.showToast('Stok maksimal tercapai.', 'warning');
           return;
         }
@@ -2850,6 +2932,7 @@
 
       executeSubmitOrder(orderPayload, function () {
         window.appState.cart = [];
+        resetCheckoutInputs();
         saveMockLocal();
         updatePublicAuthBar();
         window.navigatePublic('pub-status');
@@ -2860,7 +2943,7 @@
       // Optimistic local state creation in Mock or GAS
       if (!window.isGAS) {
         var orderId = genLocalId('ORD');
-        var nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
+        var nowStr = getLocalNowStr();
         var gross = 0;
         var details = [];
 
@@ -3291,9 +3374,9 @@
           var tp = toppings[t];
           if (!isTrueVal(tp.Tersedia)) continue;
           var chk = window.appState.posPicker.toppingIds.indexOf(tp.Topping_ID) !== -1;
-          tHtml += '<label class="flex items-center justify-between p-2 rounded-xl border border-brand-border text-xs">' +
-            '<span class="flex items-center gap-2"><input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="window.togglePosTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" /> ' + escapeHtml(tp.Nama_Topping) + '</span>' +
-            '<span class="font-bold text-brand-rose">+' + formatRupiah(tp.Harga_Topping) + '</span>' +
+          tHtml += '<label class="flex items-center justify-between p-2 rounded-xl border border-brand-border text-xs gap-2">' +
+            '<span class="flex items-center gap-2 min-w-0"><input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="window.togglePosTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="shrink-0" /> ' + getToppingVisualMarkup(tp, 'w-7 h-7') + ' <span class="truncate">' + escapeHtml(tp.Nama_Topping) + '</span></span>' +
+            '<span class="font-bold text-brand-rose shrink-0">+' + formatRupiah(tp.Harga_Topping) + '</span>' +
             '</label>';
         }
         document.getElementById('pos-pick-topping').innerHTML = tHtml;
@@ -3322,11 +3405,16 @@
         window.showToast('Pilih varian rasa terlebih dahulu.', 'warning');
         return;
       }
+      var inPosQty = getCartQtyForProduct(window.appState.posCart, prod.Produk_ID);
+      if ((Number(prod.Stok) || 0) <= inPosQty) {
+        window.showToast('Stok produk sudah habis di keranjang kasir.', 'warning');
+        return;
+      }
       var topInfo = prod.Kategori === 'Es Cemil'
         ? calcToppingTotal(window.appState.posPicker.toppingIds)
         : { total: 0, names: [] };
 
-      window.appState.posCart.push({
+      mergeCartItem(window.appState.posCart, {
         Produk_ID: prod.Produk_ID,
         Nama_Produk: prod.Nama_Produk,
         Kategori: prod.Kategori,
@@ -3346,7 +3434,7 @@
       var promoSel = document.getElementById('pos-promo');
       var selVal = promoSel.value;
       var promos = window.appState.data.promo || [];
-      var today = new Date().toISOString().slice(0, 10);
+      var today = getLocalTodayStr();
       var opt = '<option value="">-- Tanpa Promo --</option>';
       for (var p = 0; p < promos.length; p++) {
         var pm = promos[p];
@@ -3394,7 +3482,8 @@
       if (next <= 0) window.appState.posCart.splice(idx, 1);
       else {
         var prod = getProductById(it.Produk_ID);
-        if (prod && next > Number(prod.Stok)) {
+        var otherPosQty = getCartQtyForProduct(window.appState.posCart, it.Produk_ID, idx);
+        if (prod && (otherPosQty + next) > Number(prod.Stok)) {
           window.showToast('Stok maksimal tercapai.', 'warning');
           return;
         }
@@ -3426,17 +3515,27 @@
         window.showToast('Keranjang kasir masih kosong.', 'warning');
         return;
       }
+      var metode = document.getElementById('pos-metode').value;
+      var uangBayarRaw = document.getElementById('pos-uang-bayar').value;
+      var totalBayar = Number(window.appState.posTotal) || 0;
+      if (metode === 'Tunai' && uangBayarRaw !== '' && Number(uangBayarRaw) < totalBayar) {
+        window.showToast('Uang yang diterima kurang dari total pembayaran.', 'warning');
+        return;
+      }
       var payload = {
         Tipe_Order: 'Kasir',
         Nama_Pemesan: document.getElementById('pos-nama-pembeli').value.trim() || 'Tamu Toko',
         No_HP: document.getElementById('pos-hp-pembeli').value.trim(),
         Promo_ID: document.getElementById('pos-promo').value,
-        Metode_Pembayaran: document.getElementById('pos-metode').value,
+        Metode_Pembayaran: metode,
         Status_Pembayaran: 'Lunas',
         items: window.appState.posCart
       };
       executeSubmitOrder(payload, function (createdOrder) {
         window.appState.posCart = [];
+        document.getElementById('pos-nama-pembeli').value = 'Tamu Toko';
+        document.getElementById('pos-hp-pembeli').value = '';
+        document.getElementById('pos-promo').value = '';
         document.getElementById('pos-uang-bayar').value = '';
         window.renderPosView();
         if (createdOrder && createdOrder.Pesanan_ID) {
@@ -3806,7 +3905,7 @@
           '<button type="button" onclick="window.deleteTopping(\'' + escapeHtml(t.Topping_ID) + '\')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">Hapus</button>'
           : '<span class="text-xs text-brand-choco/60">Lihat Saja</span>';
         html += '<tr>' +
-          '<td class="p-3 font-bold">' + escapeHtml(t.Nama_Topping) + '</td>' +
+          '<td class="p-3 font-bold"><div class="flex items-center gap-2.5">' + getToppingVisualMarkup(t, 'w-9 h-9') + '<span>' + escapeHtml(t.Nama_Topping) + '</span></div></td>' +
           '<td class="p-3">' + (Number(t.Harga_Topping) > 0 ? formatRupiah(t.Harga_Topping) : 'Gratis') + '</td>' +
           '<td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (isTrueVal(t.Tersedia) ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600') + '">' + (isTrueVal(t.Tersedia) ? 'Tersedia' : 'Habis') + '</span></td>' +
           '<td class="p-3 text-right">' + actions + '</td>' +
@@ -3944,7 +4043,7 @@
       document.getElementById('mpr-nama').value = item ? item.Nama_Promo : '';
       document.getElementById('mpr-tipe').value = item ? item.Tipe_Diskon : 'Persen';
       document.getElementById('mpr-nilai').value = item ? item.Nilai_Diskon : 10;
-      document.getElementById('mpr-mulai').value = item ? String(item.Tanggal_Mulai).slice(0, 10) : new Date().toISOString().slice(0, 10);
+      document.getElementById('mpr-mulai').value = item ? String(item.Tanggal_Mulai).slice(0, 10) : getLocalTodayStr();
       document.getElementById('mpr-akhir').value = item ? String(item.Tanggal_Berakhir).slice(0, 10) : '2027-12-31';
       document.getElementById('mpr-aktif').checked = item ? isTrueVal(item.Status_Aktif) : true;
       window.openModal('modal-promo');
@@ -4031,9 +4130,9 @@
     function filterOrdersByPeriode(periode) {
       var orders = window.appState.data.pesanan || [];
       var now = new Date();
-      var todayStr = now.toISOString().slice(0, 10);
+      var todayStr = getLocalTodayStr(now);
       var monthPrefix = todayStr.slice(0, 7);
-      var weekAgo = new Date(now.getTime() - 6 * 86400000).toISOString().slice(0, 10);
+      var weekAgo = getLocalTodayStr(new Date(now.getTime() - 6 * 86400000));
 
       var out = [];
       for (var i = 0; i < orders.length; i++) {
@@ -4121,9 +4220,9 @@
       }
 
       var now = new Date();
-      var todayStr = now.toISOString().slice(0, 10);
+      var todayStr = getLocalTodayStr(now);
       var monthPrefix = todayStr.slice(0, 7);
-      var weekAgo = new Date(now.getTime() - 6 * 86400000).toISOString().slice(0, 10);
+      var weekAgo = getLocalTodayStr(new Date(now.getTime() - 6 * 86400000));
 
       var biayaList = window.appState.data.biayaOperasional || [];
       var totalBiaya = 0;
@@ -4161,7 +4260,7 @@
     };
 
     window.openBiayaModal = function () {
-      document.getElementById('mb-tanggal').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('mb-tanggal').value = getLocalTodayStr();
       document.getElementById('mb-keterangan').value = '';
       document.getElementById('mb-nominal').value = '';
       window.openModal('modal-biaya');
