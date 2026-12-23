@@ -3050,8 +3050,11 @@
         html += '<div class="card-soft p-5 space-y-3">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<div>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
           '<span class="font-display font-bold text-base text-brand-maroon">' + escapeHtml(ord.Pesanan_ID) + '</span>' +
-          '<span class="text-xs text-brand-choco/70 ml-2">' + escapeHtml(ord.Tanggal_Waktu) + '</span>' +
+          '<span class="text-xs text-brand-choco/70">' + escapeHtml(ord.Tanggal_Waktu) + '</span>' +
+          '</div>' +
+          '<div class="text-xs text-brand-choco mt-0.5">Pemesan: <strong class="text-brand-cocoa">' + escapeHtml(ord.Nama_Pemesan || '-') + '</strong>' + (ord.No_HP ? ' (' + escapeHtml(ord.No_HP) + ')' : '') + '</div>' +
           '</div>' +
           '<div class="flex items-center gap-2">' +
           '<span class="px-2.5 py-1 rounded-full text-xs font-bold ' + getStatusBadgeClass(ord.Status_Pembayaran) + '">' + escapeHtml(ord.Status_Pembayaran) + ' (' + escapeHtml(ord.Metode_Pembayaran) + ')</span>' +
