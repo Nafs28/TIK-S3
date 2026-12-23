@@ -518,10 +518,13 @@ function submitOrder(token, orderPayload) {
       var kat = String(pRow[pIdxKat]);
       var rasaDipilih = String(item.Rasa_Dipilih || '-').trim() || '-';
 
-      // Hitung topping khusus Es Cemil (Gratis jika Harga_Topping = 0)
+      // Hitung topping khusus Es Cemil (Gratis jika Harga_Topping = 0, maks. 2 varian untuk Online)
       var hargaTopping = 0;
       var toppingNames = [];
       if (kat === 'Es Cemil' && item.Topping_IDs && item.Topping_IDs.length > 0) {
+        if (tipeOrder === 'Online' && item.Topping_IDs.length > 2) {
+          return { success: false, message: 'Maksimal hanya dapat memilih 2 varian topping untuk ' + pRow[pIdxNama] };
+        }
         for (var ti = 0; ti < item.Topping_IDs.length; ti++) {
           var tObj = toppingMap[item.Topping_IDs[ti]];
           if (tObj && (tObj.Tersedia === true || String(tObj.Tersedia).toLowerCase() === 'true')) {

@@ -463,12 +463,12 @@
               <p id="detail-product-desc" class="text-sm text-brand-choco/90 mt-2">Deskripsi produk.</p>
             </div>
 
-            <!-- Pilih Topping (Khusus Es Cemil, Gratis) -->
+            <!-- Pilih Topping (Khusus Es Cemil, Maks. 2 Gratis) -->
             <div id="detail-topping-wrapper" class="space-y-2.5 hidden">
               <div class="flex items-center justify-between">
                 <label class="text-sm font-bold text-brand-cocoa">Pilih Topping Spesial <span
-                    class="text-xs font-normal text-brand-choco/70">(Khusus Es Cemil, Gratis)</span></label>
-                <span id="detail-topping-total-label" class="text-xs font-bold text-emerald-700">Gratis</span>
+                    class="text-xs font-normal text-brand-choco/70">(Khusus Es Cemil, Maks. 2 • Gratis)</span></label>
+                <span id="detail-topping-total-label" class="text-xs font-bold text-emerald-700">0/2 dipilih • Gratis</span>
               </div>
               <div id="detail-topping-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
@@ -2632,19 +2632,21 @@
       document.getElementById('btn-add-to-cart').disabled = !avail;
       document.getElementById('btn-buy-now').disabled = !avail;
 
-      // Render Topping Khusus Es Cemil (Semua Gratis)
+      // Render Topping Khusus Es Cemil (Semua Gratis, Maks. 2 pilihan)
       var topWrap = document.getElementById('detail-topping-wrapper');
       if (prod.Kategori === 'Es Cemil') {
         topWrap.classList.remove('hidden');
         var toppings = window.appState.data.topping || [];
+        var selectedCount = window.appState.detailSelection.toppingIds.length;
         var topHtml = '';
         for (var t = 0; t < toppings.length; t++) {
           var tp = toppings[t];
           if (!isTrueVal(tp.Tersedia)) continue;
           var checked = window.appState.detailSelection.toppingIds.indexOf(tp.Topping_ID) !== -1;
-          topHtml += '<label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl border gap-2 ' + (checked ? 'border-brand-maroon bg-brand-blush' : 'border-brand-border bg-white') + '">' +
+          var isLocked = !checked && selectedCount >= 2;
+          topHtml += '<label class="flex items-center justify-between p-2.5 rounded-xl border gap-2 ' + (checked ? 'cursor-pointer border-brand-maroon bg-brand-blush' : (isLocked ? 'cursor-not-allowed border-gray-200 bg-gray-50 opacity-55' : 'cursor-pointer border-brand-border bg-white')) + '">' +
             '<div class="flex items-center gap-2.5 min-w-0">' +
-            '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="window.toggleDetailTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="rounded text-brand-maroon shrink-0" />' +
+            '<input type="checkbox" ' + (checked ? 'checked' : '') + (isLocked ? ' disabled' : '') + ' onchange="window.toggleDetailTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="rounded text-brand-maroon shrink-0" />' +
             getToppingVisualMarkup(tp, 'w-10 h-10') +
             '<span class="text-xs font-bold text-brand-cocoa truncate">' + escapeHtml(tp.Nama_Topping) + '</span>' +
             '</div>' +
@@ -2659,16 +2661,19 @@
       updateDetailTotals();
     };
 
-    window.selectDetailRasa = function (namaRasa) {
-      window.appState.detailSelection.rasa = namaRasa;
-      window.renderProductDetail();
-    };
-
     window.toggleDetailTopping = function (toppingId) {
       var list = window.appState.detailSelection.toppingIds;
       var idx = list.indexOf(toppingId);
-      if (idx === -1) list.push(toppingId);
-      else list.splice(idx, 1);
+      if (idx === -1) {
+        if (list.length >= 2) {
+          window.showToast('Maksimal hanya dapat memilih 2 varian topping.', 'warning');
+          window.renderProductDetail();
+          return;
+        }
+        list.push(toppingId);
+      } else {
+        list.splice(idx, 1);
+      }
       window.renderProductDetail();
     };
 
@@ -2706,7 +2711,7 @@
       var unit = Number(prod.Harga_Jual) || 0;
       var qty = window.appState.detailSelection.qty;
       var topLabel = document.getElementById('detail-topping-total-label');
-      if (topLabel) topLabel.textContent = 'Gratis';
+      if (topLabel) topLabel.textContent = (window.appState.detailSelection.toppingIds.length) + '/2 dipilih • Gratis';
       document.getElementById('detail-qty-val').textContent = qty;
       document.getElementById('detail-line-total').textContent = formatRupiah(unit * qty);
     }
