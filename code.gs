@@ -516,12 +516,9 @@ function submitOrder(token, orderPayload) {
       }
 
       var kat = String(pRow[pIdxKat]);
-      var rasaDipilih = String(item.Rasa_Dipilih || '').trim();
-      if ((kat === 'Es Potong' || kat === 'Es Cemil') && !rasaDipilih) {
-        return { success: false, message: 'Varian rasa wajib dipilih untuk ' + pRow[pIdxNama] };
-      }
+      var rasaDipilih = String(item.Rasa_Dipilih || '-').trim() || '-';
 
-      // Hitung topping khusus Es Cemil
+      // Hitung topping khusus Es Cemil (Gratis jika Harga_Topping = 0)
       var hargaTopping = 0;
       var toppingNames = [];
       if (kat === 'Es Cemil' && item.Topping_IDs && item.Topping_IDs.length > 0) {

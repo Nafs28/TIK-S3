@@ -463,23 +463,12 @@
               <p id="detail-product-desc" class="text-sm text-brand-choco/90 mt-2">Deskripsi produk.</p>
             </div>
 
-            <!-- Pilih Rasa -->
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <label class="text-sm font-bold text-brand-cocoa">1. Pilih Varian Rasa <span
-                    class="text-brand-rose">*Wajib</span></label>
-                <span id="detail-rasa-selected-label" class="text-xs font-semibold text-brand-maroon">Belum
-                  dipilih</span>
-              </div>
-              <div id="detail-rasa-options" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <!-- Pilih Topping (Khusus Es Cemil) -->
+            <!-- Pilih Topping (Khusus Es Cemil, Gratis) -->
             <div id="detail-topping-wrapper" class="space-y-2.5 hidden">
               <div class="flex items-center justify-between">
-                <label class="text-sm font-bold text-brand-cocoa">2. Pilih Topping Spesial <span
-                    class="text-xs font-normal text-brand-choco/70">(Khusus Es Cemil, Opsional)</span></label>
-                <span id="detail-topping-total-label" class="text-xs font-bold text-brand-rose">+Rp 0</span>
+                <label class="text-sm font-bold text-brand-cocoa">Pilih Topping Spesial <span
+                    class="text-xs font-normal text-brand-choco/70">(Khusus Es Cemil, Gratis)</span></label>
+                <span id="detail-topping-total-label" class="text-xs font-bold text-emerald-700">Gratis</span>
               </div>
               <div id="detail-topping-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
@@ -1653,20 +1642,16 @@
     </form>
   </div>
 
-  <!-- MODAL: POS OPTION PICKER (RASA & TOPPING) -->
+  <!-- MODAL: POS OPTION PICKER (TOPPING) -->
   <div id="modal-pos-picker" class="fixed inset-0 z-50 bg-black/50 hidden items-start sm:items-center justify-center p-4 overflow-y-auto">
     <div class="card-soft max-w-md w-full p-6 space-y-4 my-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="pos-pick-title" class="font-display text-lg font-bold text-brand-maroon">Pilih Varian</h3>
+        <h3 id="pos-pick-title" class="font-display text-lg font-bold text-brand-maroon">Pilih Topping</h3>
         <button type="button" onclick="window.closeModal('modal-pos-picker')" class="text-xs font-bold">Tutup</button>
       </div>
-      <div>
-        <label class="block text-xs font-bold mb-1.5">Pilih Rasa *</label>
-        <div id="pos-pick-rasa" class="flex flex-wrap gap-2"></div>
-      </div>
       <div id="pos-pick-topping-wrap" class="hidden">
-        <label class="block text-xs font-bold mb-1.5">Pilih Topping (Khusus Es Cemil)</label>
-        <div id="pos-pick-topping" class="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto"></div>
+        <label class="block text-xs font-bold mb-1.5">Pilih Topping (Khusus Es Cemil, Gratis)</label>
+        <div id="pos-pick-topping" class="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto"></div>
       </div>
       <button type="button" onclick="window.confirmPosPicker()"
         class="w-full py-2.5 rounded-full bg-brand-maroon text-white font-bold text-sm">Tambahkan ke Keranjang
@@ -1725,7 +1710,7 @@
     // =========================================================================
     window.isGAS = (typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined');
 
-    var STORAGE_KEY = 'scoops_sips_state_v3';
+    var STORAGE_KEY = 'scoops_sips_state_v4';
 
     window.appState = {
       accessMode: 'hybrid',
@@ -2059,6 +2044,13 @@
       }
       var prev = document.getElementById('co-bukti-preview');
       if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+    }
+
+    function formatDetailVariantText(dt) {
+      var parts = [];
+      if (dt.Rasa_Dipilih && dt.Rasa_Dipilih !== '-') parts.push('Rasa: ' + dt.Rasa_Dipilih);
+      if (dt.Topping_Dipilih && dt.Topping_Dipilih !== '-') parts.push('Topping: ' + dt.Topping_Dipilih);
+      return parts.join(', ');
     }
 
     function getToppingVisualMarkup(tp, sizeClass) {
@@ -2640,27 +2632,7 @@
       document.getElementById('btn-add-to-cart').disabled = !avail;
       document.getElementById('btn-buy-now').disabled = !avail;
 
-      // Render Pilih Rasa sesuai kategori
-      var rasas = window.appState.data.varianRasa || [];
-      var targetCat = (prod.Kategori === 'Minuman') ? 'Minuman' : 'Es Krim';
-      var rasaHtml = '';
-      for (var r = 0; r < rasas.length; r++) {
-        var rs = rasas[r];
-        if (rs.Kategori_Produk !== targetCat && rs.Kategori_Produk !== 'Semua') continue;
-        var rsAvail = isTrueVal(rs.Tersedia);
-        var isSel = window.appState.detailSelection.rasa === rs.Nama_Rasa;
-        var cls = !rsAvail
-          ? 'px-3.5 py-2 rounded-full text-xs font-bold bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed line-through'
-          : (isSel
-            ? 'px-3.5 py-2 rounded-full text-xs font-bold bg-brand-maroon text-white border border-brand-maroon shadow'
-            : 'px-3.5 py-2 rounded-full text-xs font-bold bg-white text-brand-cocoa border border-brand-border hover:bg-brand-blush');
-        rasaHtml += '<button type="button" ' + (!rsAvail ? 'disabled' : 'onclick="window.selectDetailRasa(\'' + escapeHtml(rs.Nama_Rasa) + '\')"') + ' class="' + cls + '">' +
-          escapeHtml(rs.Nama_Rasa) + (!rsAvail ? ' (SOLD)' : '') + '</button>';
-      }
-      document.getElementById('detail-rasa-options').innerHTML = rasaHtml;
-      document.getElementById('detail-rasa-selected-label').textContent = window.appState.detailSelection.rasa || 'Belum dipilih';
-
-      // Render Topping Khusus Es Cemil
+      // Render Topping Khusus Es Cemil (Semua Gratis)
       var topWrap = document.getElementById('detail-topping-wrapper');
       if (prod.Kategori === 'Es Cemil') {
         topWrap.classList.remove('hidden');
@@ -2670,14 +2642,13 @@
           var tp = toppings[t];
           if (!isTrueVal(tp.Tersedia)) continue;
           var checked = window.appState.detailSelection.toppingIds.indexOf(tp.Topping_ID) !== -1;
-          var priceTxt = Number(tp.Harga_Topping) > 0 ? ('+' + formatRupiah(tp.Harga_Topping)) : 'Gratis';
           topHtml += '<label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl border gap-2 ' + (checked ? 'border-brand-maroon bg-brand-blush' : 'border-brand-border bg-white') + '">' +
             '<div class="flex items-center gap-2.5 min-w-0">' +
             '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="window.toggleDetailTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="rounded text-brand-maroon shrink-0" />' +
             getToppingVisualMarkup(tp, 'w-10 h-10') +
             '<span class="text-xs font-bold text-brand-cocoa truncate">' + escapeHtml(tp.Nama_Topping) + '</span>' +
             '</div>' +
-            '<span class="text-xs font-bold text-brand-rose shrink-0">' + priceTxt + '</span>' +
+            '<span class="text-xs font-bold text-emerald-700 shrink-0">Gratis</span>' +
             '</label>';
         }
         document.getElementById('detail-topping-options').innerHTML = topHtml;
@@ -2718,26 +2689,24 @@
 
     function calcToppingTotal(toppingIds) {
       var all = window.appState.data.topping || [];
-      var total = 0;
       var names = [];
       for (var i = 0; i < toppingIds.length; i++) {
         for (var j = 0; j < all.length; j++) {
           if (all[j].Topping_ID === toppingIds[i]) {
-            total += Number(all[j].Harga_Topping) || 0;
             names.push(all[j].Nama_Topping);
           }
         }
       }
-      return { total: total, names: names };
+      return { total: 0, names: names };
     }
 
     function updateDetailTotals() {
       var prod = getProductById(window.appState.selectedProductId);
       if (!prod) return;
-      var topInfo = prod.Kategori === 'Es Cemil' ? calcToppingTotal(window.appState.detailSelection.toppingIds) : { total: 0, names: [] };
-      var unit = (Number(prod.Harga_Jual) || 0) + topInfo.total;
+      var unit = Number(prod.Harga_Jual) || 0;
       var qty = window.appState.detailSelection.qty;
-      document.getElementById('detail-topping-total-label').textContent = '+' + formatRupiah(topInfo.total);
+      var topLabel = document.getElementById('detail-topping-total-label');
+      if (topLabel) topLabel.textContent = 'Gratis';
       document.getElementById('detail-qty-val').textContent = qty;
       document.getElementById('detail-line-total').textContent = formatRupiah(unit * qty);
     }
@@ -2745,10 +2714,6 @@
     window.addDetailToCart = function (goCheckoutNow) {
       var prod = getProductById(window.appState.selectedProductId);
       if (!prod) return;
-      if (!window.appState.detailSelection.rasa) {
-        window.showToast('Silakan pilih varian rasa terlebih dahulu.', 'warning');
-        return;
-      }
       var inCartQty = getCartQtyForProduct(window.appState.cart, prod.Produk_ID);
       var availStok = Math.max(0, (Number(prod.Stok) || 0) - inCartQty);
       if (availStok < window.appState.detailSelection.qty) {
@@ -2765,10 +2730,10 @@
         Nama_Produk: prod.Nama_Produk,
         Kategori: prod.Kategori,
         Harga_Satuan: Number(prod.Harga_Jual) || 0,
-        Rasa_Dipilih: window.appState.detailSelection.rasa,
+        Rasa_Dipilih: '-',
         Topping_IDs: prod.Kategori === 'Es Cemil' ? window.appState.detailSelection.toppingIds.slice() : [],
         Topping_Names: topInfo.names,
-        Harga_Topping: topInfo.total,
+        Harga_Topping: 0,
         Jumlah: window.appState.detailSelection.qty
       });
 
@@ -2829,8 +2794,8 @@
         listHtml += '<div class="p-3.5 rounded-2xl bg-brand-cream border border-brand-border flex items-center justify-between gap-3">' +
           '<div>' +
           '<div class="font-display font-bold text-sm text-brand-cocoa">' + escapeHtml(it.Nama_Produk) + '</div>' +
-          '<div class="text-xs text-brand-choco/80">Rasa: ' + escapeHtml(it.Rasa_Dipilih) + '</div>' +
-          (it.Kategori === 'Es Cemil' ? '<div class="text-xs text-brand-rose">Topping: ' + escapeHtml(topStr) + ' (+' + formatRupiah(it.Harga_Topping) + ')</div>' : '') +
+          (it.Rasa_Dipilih && it.Rasa_Dipilih !== '-' ? '<div class="text-xs text-brand-choco/80">Rasa: ' + escapeHtml(it.Rasa_Dipilih) + '</div>' : '') +
+          (it.Kategori === 'Es Cemil' ? '<div class="text-xs text-brand-rose">Topping: ' + escapeHtml(topStr) + ' (Gratis)</div>' : '') +
           '<div class="text-xs font-bold text-brand-maroon mt-1">' + formatRupiah(lineSub) + '</div>' +
           '</div>' +
           '<div class="flex items-center gap-2">' +
@@ -3067,8 +3032,9 @@
         var itemsHtml = '';
         for (var d = 0; d < dets.length; d++) {
           var dt = dets[d];
+          var varTxt = formatDetailVariantText(dt);
           itemsHtml += '<div class="flex justify-between text-xs py-1 border-b border-dashed border-brand-border last:border-none">' +
-            '<div><strong>' + dt.Jumlah + 'x ' + escapeHtml(dt.Nama_Produk_Snapshot) + '</strong> <span class="text-brand-choco/70">(Rasa: ' + escapeHtml(dt.Rasa_Dipilih) + (dt.Topping_Dipilih && dt.Topping_Dipilih !== '-' ? ', Topping: ' + escapeHtml(dt.Topping_Dipilih) : '') + ')</span></div>' +
+            '<div><strong>' + dt.Jumlah + 'x ' + escapeHtml(dt.Nama_Produk_Snapshot) + '</strong>' + (varTxt ? ' <span class="text-brand-choco/70">(' + escapeHtml(varTxt) + ')</span>' : '') + '</div>' +
             '<span class="font-bold">' + formatRupiah(dt.Subtotal) + '</span>' +
             '</div>';
         }
@@ -3185,7 +3151,6 @@
         { id: 'adm-riwayat', label: 'Riwayat & Cetak Struk', roles: ['Owner', 'Kasir'] },
         { id: 'adm-eskrim', label: 'Menu Es Krim', roles: ['Owner', 'Kasir'] },
         { id: 'adm-minuman', label: 'Menu Minuman', roles: ['Owner', 'Kasir'] },
-        { id: 'adm-rasa', label: 'Varian Rasa', roles: ['Owner', 'Kasir'] },
         { id: 'adm-topping', label: 'Kelola Topping', roles: ['Owner', 'Kasir'] },
         { id: 'adm-stok', label: 'Kelola Stok', roles: ['Owner', 'Kasir'] },
         { id: 'adm-promo', label: 'Kelola Promo', roles: ['Owner', 'Kasir'] },
@@ -3344,7 +3309,11 @@
     window.openPosPicker = function (produkId) {
       var prod = getProductById(produkId);
       if (!prod) return;
-      window.appState.posPicker = { produkId: produkId, rasa: '', toppingIds: [] };
+      window.appState.posPicker = { produkId: produkId, rasa: '-', toppingIds: [] };
+      if (prod.Kategori !== 'Es Cemil') {
+        window.confirmPosPicker();
+        return;
+      }
       document.getElementById('pos-pick-title').textContent = prod.Nama_Produk;
       renderPosPickerContent();
       window.openModal('modal-pos-picker');
@@ -3353,18 +3322,6 @@
     function renderPosPickerContent() {
       var prod = getProductById(window.appState.posPicker.produkId);
       if (!prod) return;
-      var targetCat = prod.Kategori === 'Minuman' ? 'Minuman' : 'Es Krim';
-      var rasas = window.appState.data.varianRasa || [];
-      var rHtml = '';
-      for (var r = 0; r < rasas.length; r++) {
-        var rs = rasas[r];
-        if ((rs.Kategori_Produk !== targetCat && rs.Kategori_Produk !== 'Semua') || !isTrueVal(rs.Tersedia)) continue;
-        if (!window.appState.posPicker.rasa) window.appState.posPicker.rasa = rs.Nama_Rasa;
-        var active = window.appState.posPicker.rasa === rs.Nama_Rasa;
-        rHtml += '<button type="button" onclick="window.selectPosRasa(\'' + escapeHtml(rs.Nama_Rasa) + '\')" class="px-3 py-1.5 rounded-full text-xs font-bold border ' + (active ? 'bg-brand-maroon text-white border-brand-maroon' : 'bg-white text-brand-cocoa border-brand-border') + '">' + escapeHtml(rs.Nama_Rasa) + '</button>';
-      }
-      document.getElementById('pos-pick-rasa').innerHTML = rHtml;
-
       var topWrap = document.getElementById('pos-pick-topping-wrap');
       if (prod.Kategori === 'Es Cemil') {
         topWrap.classList.remove('hidden');
@@ -3374,10 +3331,9 @@
           var tp = toppings[t];
           if (!isTrueVal(tp.Tersedia)) continue;
           var chk = window.appState.posPicker.toppingIds.indexOf(tp.Topping_ID) !== -1;
-          var posPriceTxt = Number(tp.Harga_Topping) > 0 ? ('+' + formatRupiah(tp.Harga_Topping)) : 'Gratis';
           tHtml += '<label class="flex items-center justify-between p-2 rounded-xl border border-brand-border text-xs gap-2">' +
             '<span class="flex items-center gap-2 min-w-0"><input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="window.togglePosTopping(\'' + escapeHtml(tp.Topping_ID) + '\')" class="shrink-0" /> ' + getToppingVisualMarkup(tp, 'w-7 h-7') + ' <span class="truncate">' + escapeHtml(tp.Nama_Topping) + '</span></span>' +
-            '<span class="font-bold text-brand-rose shrink-0">' + posPriceTxt + '</span>' +
+            '<span class="font-bold text-emerald-700 shrink-0">Gratis</span>' +
             '</label>';
         }
         document.getElementById('pos-pick-topping').innerHTML = tHtml;
@@ -3385,11 +3341,6 @@
         topWrap.classList.add('hidden');
       }
     }
-
-    window.selectPosRasa = function (rasa) {
-      window.appState.posPicker.rasa = rasa;
-      renderPosPickerContent();
-    };
 
     window.togglePosTopping = function (id) {
       var list = window.appState.posPicker.toppingIds;
@@ -3402,10 +3353,6 @@
     window.confirmPosPicker = function () {
       var prod = getProductById(window.appState.posPicker.produkId);
       if (!prod) return;
-      if (!window.appState.posPicker.rasa) {
-        window.showToast('Pilih varian rasa terlebih dahulu.', 'warning');
-        return;
-      }
       var inPosQty = getCartQtyForProduct(window.appState.posCart, prod.Produk_ID);
       if ((Number(prod.Stok) || 0) <= inPosQty) {
         window.showToast('Stok produk sudah habis di keranjang kasir.', 'warning');
@@ -3420,10 +3367,10 @@
         Nama_Produk: prod.Nama_Produk,
         Kategori: prod.Kategori,
         Harga_Satuan: Number(prod.Harga_Jual) || 0,
-        Rasa_Dipilih: window.appState.posPicker.rasa,
+        Rasa_Dipilih: '-',
         Topping_IDs: prod.Kategori === 'Es Cemil' ? window.appState.posPicker.toppingIds.slice() : [],
         Topping_Names: topInfo.names,
-        Harga_Topping: topInfo.total,
+        Harga_Topping: 0,
         Jumlah: 1
       });
       window.closeModal('modal-pos-picker');
@@ -3455,7 +3402,7 @@
         html += '<div class="p-2.5 rounded-xl bg-brand-cream border border-brand-border flex items-center justify-between gap-2 text-xs">' +
           '<div>' +
           '<div class="font-bold text-brand-cocoa">' + escapeHtml(it.Nama_Produk) + '</div>' +
-          '<div class="text-[11px] text-brand-choco/70">' + escapeHtml(it.Rasa_Dipilih) + (it.Topping_Names.length > 0 ? ' + ' + escapeHtml(it.Topping_Names.join(', ')) : '') + '</div>' +
+          '<div class="text-[11px] text-brand-choco/70">' + (it.Rasa_Dipilih && it.Rasa_Dipilih !== '-' ? escapeHtml(it.Rasa_Dipilih) + (it.Topping_Names.length > 0 ? ' + ' : '') : '') + (it.Topping_Names.length > 0 ? 'Topping: ' + escapeHtml(it.Topping_Names.join(', ')) : (it.Rasa_Dipilih && it.Rasa_Dipilih !== '-' ? '' : 'Standar')) + '</div>' +
           '<div class="font-bold text-brand-maroon">' + formatRupiah(line) + '</div>' +
           '</div>' +
           '<div class="flex items-center gap-1.5">' +
@@ -3560,7 +3507,8 @@
         var detHtml = '';
         for (var d = 0; d < dets.length; d++) {
           var dt = dets[d];
-          detHtml += '<li>' + dt.Jumlah + 'x ' + escapeHtml(dt.Nama_Produk_Snapshot) + ' (Rasa: ' + escapeHtml(dt.Rasa_Dipilih) + (dt.Topping_Dipilih && dt.Topping_Dipilih !== '-' ? ', Topping: ' + escapeHtml(dt.Topping_Dipilih) : '') + ') - ' + formatRupiah(dt.Subtotal) + '</li>';
+          var varTxt = formatDetailVariantText(dt);
+          detHtml += '<li>' + dt.Jumlah + 'x ' + escapeHtml(dt.Nama_Produk_Snapshot) + (varTxt ? ' (' + escapeHtml(varTxt) + ')' : '') + ' - ' + formatRupiah(dt.Subtotal) + '</li>';
         }
         var buktiBtn = o.Bukti_Bayar_URL
           ? '<a href="' + escapeHtml(o.Bukti_Bayar_URL) + '" target="_blank" class="px-2.5 py-1 rounded-lg bg-purple-50 text-brand-lilac text-xs font-bold border border-purple-200">Lihat Bukti</a>'
@@ -3691,9 +3639,10 @@
       var iHtml = '';
       for (var d = 0; d < dets.length; d++) {
         var dt = dets[d];
+        var varTxt = formatDetailVariantText(dt);
         iHtml += '<div>' +
           '<div class="flex justify-between font-bold"><span>' + dt.Jumlah + 'x ' + escapeHtml(dt.Nama_Produk_Snapshot) + '</span><span>' + formatRupiah(dt.Subtotal) + '</span></div>' +
-          '<div class="text-[10px] text-gray-600">Rasa: ' + escapeHtml(dt.Rasa_Dipilih) + (dt.Topping_Dipilih && dt.Topping_Dipilih !== '-' ? ' | Top: ' + escapeHtml(dt.Topping_Dipilih) : '') + '</div>' +
+          (varTxt ? '<div class="text-[10px] text-gray-600">' + escapeHtml(varTxt) + '</div>' : '') +
           '</div>';
       }
       document.getElementById('rec-items').innerHTML = iHtml;

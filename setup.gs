@@ -156,18 +156,10 @@ function seedInitialData_(ss) {
     rasaSheet.getRange(2, 1, rasaData.length, rasaData[0].length).setValues(rasaData);
   }
 
-  // 4. Seed TOPPING (Khusus Es Cemil)
+  // 4. Seed TOPPING (Khusus Es Cemil - Semua Gratis)
   var toppingSheet = ss.getSheetByName('TOPPING');
   if (toppingSheet.getLastRow() <= 1) {
-    var toppingData = [
-      ['TOP-001', 'Cococrunch Coklat', 0, 'https://filebroker-cdn.lazada.co.id/kf/Sc1128943fe594c519f1a7c8977ebeec6K.jpg', true],
-      ['TOP-002', 'Cococrunch Strawberry', 0, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d88522e8a169470488d0e5819bfd0083~tplv-aphluv4xwc-white-pad-v1:250:250.jpeg', true],
-      ['TOP-003', 'Cococrunch Pastel', 0, 'https://down-id.img.susercontent.com/file/da4b787587f24b6115ac373954b50a45', true],
-      ['TOP-004', 'Cococrunch Bubblegum', 0, 'https://down-id.img.susercontent.com/file/sg-11134201-8257w-mgg3khkf6l8rc9', true],
-      ['TOP-005', 'Nyam Nyam', 0, 'https://image.astronauts.cloud/product-images/2026/7/NyamnyamBubblePuffCh_24151eac-1e5a-4caa-bc49-e473b27a73c8_400x400.jpg', true],
-      ['TOP-006', 'Sereal Ring', 0, 'https://images.pexels.com/photos/5893575/pexels-photo-5893575.jpeg?cs=tinysrgb&dpr=1&w=500', true],
-      ['TOP-007', 'Cococrunch Warna - Warni', 0, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d753bc1177ee4c0a8a47bc3ce4f822ca~tplv-aphluv4xwc-resize-jpeg:700:0.jpeg', true]
-    ];
+    var toppingData = getDefaultToppingsData_();
     toppingSheet.getRange(2, 1, toppingData.length, toppingData[0].length).setValues(toppingData);
   }
 
@@ -233,4 +225,40 @@ function seedInitialData_(ss) {
     ];
     settingSheet.getRange(2, 1, settingData.length, settingData[0].length).setValues(settingData);
   }
+}
+
+function getDefaultToppingsData_() {
+  return [
+    ['TOP-001', 'Cococrunch Coklat', 0, 'https://filebroker-cdn.lazada.co.id/kf/Sc1128943fe594c519f1a7c8977ebeec6K.jpg', true],
+    ['TOP-002', 'Cococrunch Strawberry', 0, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d88522e8a169470488d0e5819bfd0083~tplv-aphluv4xwc-white-pad-v1:250:250.jpeg', true],
+    ['TOP-003', 'Cococrunch Pastel', 0, 'https://down-id.img.susercontent.com/file/da4b787587f24b6115ac373954b50a45', true],
+    ['TOP-004', 'Cococrunch Bubblegum', 0, 'https://down-id.img.susercontent.com/file/sg-11134201-8257w-mgg3khkf6l8rc9', true],
+    ['TOP-005', 'Nyam Nyam', 0, 'https://image.astronauts.cloud/product-images/2026/7/NyamnyamBubblePuffCh_24151eac-1e5a-4caa-bc49-e473b27a73c8_400x400.jpg', true],
+    ['TOP-006', 'Sereal Ring', 0, 'https://images.pexels.com/photos/5893575/pexels-photo-5893575.jpeg?cs=tinysrgb&dpr=1&w=500', true],
+    ['TOP-007', 'Cococrunch Warna - Warni', 0, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/d753bc1177ee4c0a8a47bc3ce4f822ca~tplv-aphluv4xwc-resize-jpeg:700:0.jpeg', true]
+  ];
+}
+
+/**
+ * Jalankan fungsi resetToppings() satu kali di editor Apps Script
+ * untuk memperbarui sheet TOPPING lama ke 7 topping gratis terbaru.
+ */
+function resetToppings() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('TOPPING');
+  if (!sheet) {
+    setupDatabase();
+    return;
+  }
+  var lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).clearContent();
+  }
+  var toppingData = getDefaultToppingsData_();
+  sheet.getRange(2, 1, toppingData.length, toppingData[0].length).setValues(toppingData);
+  try {
+    CacheService.getScriptCache().remove('SHEET_TOPPING');
+  } catch (e) {}
+  SpreadsheetApp.flush();
+  Logger.log('Sheet TOPPING berhasil diperbarui ke 7 topping gratis.');
 }
